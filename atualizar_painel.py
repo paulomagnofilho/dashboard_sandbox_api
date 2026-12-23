@@ -334,13 +334,25 @@ def prepare_data(base_url, api_key):
     # Faturamento a partir de operacao.cadastrados_faturas
     billing = []
     installations = {}
-    for f in cadastrados_faturas:
+    ordinal_by_inst = Counter()
+    sorted_faturas = sorted(
+        (f for f in cadastrados_faturas if (f.get("dt_mes_referencia") or "")[:7]),
+        key=lambda f: (
+            (f.get("dt_mes_referencia") or "")[:7],
+            f.get("dt_vencimento") or ((f.get("dt_mes_referencia") or "")[:7] + "-01"),
+            trim(f.get("nu_fatura")),
+        ),
+    )
+    for f in sorted_faturas:
         inst = trim(f.get("cd_instalacao"))
         ref = (f.get("dt_mes_referencia") or "")[:7]
         due = f.get("dt_vencimento") or ref + "-01"
-        if not ref:
-            continue
         customer = installations.setdefault(inst, len(installations) + 1) if inst else 0
+        if inst:
+            ordinal_by_inst[inst] += 1
+            ordinal = ordinal_by_inst[inst]
+        else:
+            ordinal = 0
         amount = f.get("vl_reais_fat_liq_sem_parcel")
         billed = int((Decimal(str(amount)) * 100).quantize(Decimal(1), rounding=ROUND_HALF_UP)) if amount is not None else 0
         paid = 1 if trim(f.get("doc_pago")) or f.get("dt_primeiro_pgto") else (2 if "SEM COBRANCA" in normalized(f.get("status_fatura")) else 0)
@@ -349,7 +361,7 @@ def prepare_data(base_url, api_key):
         billing.append((
             ref, productivity_area_ids.get(area_key, -1), band, customer, billed, due,
             paid, f.get("dt_primeiro_pgto"), None, False, 0, None,
-            (f.get("data_inclusao") or "")[:7] or None, 1,
+            (f.get("data_inclusao") or "")[:7] or None, ordinal,
         ))
 
     return dict(
