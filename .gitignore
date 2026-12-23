@@ -1,0 +1,7 @@
+/base_visitas_acompanhamento.xlsx
+~$*.xlsx
+.venv/
+__pycache__/
+*.py[cod]
+.streamlit/secrets.toml
+.fluxo-diario-*.tmp
