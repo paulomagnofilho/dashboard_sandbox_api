@@ -22,7 +22,7 @@ def normalized(value):
 
 
 def load_api_config():
-    url = os.environ.get("API_URL", "http://127.0.0.1:8000").rstrip("/")
+    url = os.environ.get("API_URL", "https://sistema-sandbox-geral.onrender.com").rstrip("/")
     key = os.environ.get("API_KEY") or os.environ.get("API_KEY_PAINEL")
     if not key:
         for env_path in (
